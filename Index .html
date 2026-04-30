@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Marathon Coach — Training Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #faf9f7;
+  --bg2: #f3f1ed;
+  --surface: #ffffff;
+  --border: #e8e4dd;
+  --border2: #d4cfc6;
+  --text: #1a1714;
+  --text2: #6b6560;
+  --text3: #a8a29c;
+  --accent: #1a3a2a;
+  --accent-light: #f0f4f1;
+  --accent-mid: #2d5a40;
+  --accent-hover: #234d37;
+  --gold: #c4932a;
+  --gold-light: #fdf6e8;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --blue: #1e4d8c;
+  --blue-light: #eef3fb;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  font-size: 15px;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── SETUP WIZARD ── */
+#setup {
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+}
+#setup.active { display: flex; }
+
+.setup-header {
+  background: var(--accent);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setup-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.setup-logo span { color: #a8c5b0; }
+
+.step-indicator {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transition: all 0.2s;
+}
+
+.step-dot.active { background: #fff; width: 18px; border-radius: 3px; }
+.step-dot.done { background: #a8c5b0; }
+
+.setup-body {
+  flex: 1;
+  padding: 32px 24px;
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.setup-step { display: none; }
+.setup-step.active { display: block; }
+
+.step-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.step-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--text);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.step-sub {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+.field-group { margin-bottom: 20px; }
+
+.field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 5px;
+  font-style: italic;
+}
+
+.field-required { color: var(--accent-mid); }
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent-mid);
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.optional-badge {
+  font-size: 10px;
+  background: var(--bg2);
+  color: var(--text3);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.toggle-optional {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--accent-mid);
+  cursor: pointer;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.optional-fields { display: none; }
+.optional-fields.open { display: block; }
+
+.setup-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-primary {
+  flex: 1;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 20px;
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-secondary:hover { border-color: var(--border2); color: var(--text); }
+
+.error-msg {
+  font-size: 12px;
+  color: var(--red);
+  margin-top: 6px;
+  display: none;
+}
+
+/* ── PLAN PREVIEW (Step 3) ── */
+.preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.preview-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.preview-stat {
+  background: var(--bg2);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.preview-stat .val {
+  font-family: 'DM Mono', monospace;
+  font-size: 16px;
+  color: var(--accent);
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+
+.preview-stat .lbl {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pace-breakdown {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.pace-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.pace-row:last-child { border-bottom: none; }
+.pace-type { color: var(--text2); }
+.pace-val { font-family: 'DM Mono', monospace; color: var(--text); font-weight: 500; }
+.pace-desc { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* ── MAIN APP ── */
+#app {
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* ── TOP NAV ── */
+.top-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: var(--accent);
+  padding: 16px 0;
+}
+
+.nav-logo span { color: var(--gold); }
+
+.nav-tabs {
+  display: flex;
+  gap: 0;
+}
+
+.nav-tab {
+  padding: 18px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.nav-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.nav-edit {
+  font-size: 12px;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.nav-edit:hover { border-color: var(--border2); color: var(--text); }
+
+/* ── CLIENT HERO ── */
+.client-hero {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-mid) 100%);
+  padding: 28px 24px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.client-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+
+.client-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  left: -20px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.03);
+}
+
+.client-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.client-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  color: #fff;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.client-race {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-stat-box {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.hero-stat-box .v {
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  color: #fff;
+  font-weight: 500;
+  margin-bottom: 3px;
+  line-height: 1;
+}
+
+.hero-stat-box .l {
+  font-size: 9px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── OVERALL PROGRESS ── */
+.overall-progress {
+  margin: 20px 20px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.progress-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+.progress-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.bar-track {
+  height: 5px;
+  background: var(--bg2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-mid), var(--accent));
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+/* ── TAB CONTENT ── */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── PLAN TAB ── */
+.phase-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  text-transform: uppercase;
+  padding: 18px 20px 8px;
+}
+
+.week-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 0 16px 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s;
+}
+
+.week-card.current-week { border-color: var(--accent-mid); border-width: 1.5px; }
+.week-card.cutback { border-left: 3px solid var(--gold); }
+.week-card.completed { opacity: 0.6; }
+
+.week-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  cursor: pointer;
+  gap: 12px;
+}
+
+.week-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.week-card.current-week .week-circle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.week-card.completed .week-circle {
+  background: var(--accent-light);
+  border-color: var(--accent-mid);
+  color: var(--accent-mid);
+}
+
+.week-info { flex: 1; min-width: 0; }
+
+.week-dates {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.week-meta {
+  font-size: 11px;
+  color: var(--text3);
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-current { background: var(--accent-light); color: var(--accent); }
+.badge-cutback { background: var(--gold-light); color: var(--gold); }
+.badge-peak { background: #fff3e0; color: #e65100; }
+.badge-taper { background: var(--red-light); color: var(--red); }
+.badge-done { background: var(--accent-light); color: var(--accent-mid); }
+.badge-race { background: var(--accent); color: #fff; }
+
+.chev {
+  font-size: 10px;
+  color: var(--text3);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.chev.open { transform: rotate(180deg); }
+
+.week-prog-bar { height: 2px; background: var(--bg2); }
+.week-prog-fill { height: 100%; background: var(--accent-mid); transition: width 0.3s; }
+
+.week-runs { display: none; padding: 4px 16px 16px; }
+.week-runs.open { display: block; }
+
+.run-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.run-item:hover { border-color: var(--border); }
+.run-item.done { background: var(--accent-light); border-color: #c8dccf; }
+
+.run-check {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--border2);
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+
+.run-check.done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.run-content { flex: 1; }
+
+.run-type {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+}
+
+.run-type.easy { color: var(--blue); }
+.run-type.workout { color: var(--gold); }
+.run-type.recovery { color: var(--accent-mid); }
+.run-type.long { color: #7b3fa0; }
+.run-type.race { color: var(--red); }
+
+.run-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.run-pace { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); margin-top: 2px; font-weight: 500; }
+
+.week-notes { margin-top: 8px; }
+.week-notes textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  background: var(--surface);
+  resize: none;
+  min-height: 52px;
+  outline: none;
+}
+.week-notes textarea:focus { border-color: var(--border2); }
+.week-notes textarea::placeholder { color: var(--text3); }
+.notes-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+
+/* ── STATS TAB ── */
+.stats-body { padding: 16px 16px 20px; }
+
+.stats-section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin: 20px 0 10px;
+}
+
+.stats-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.stat-card .big {
+  font-family: 'DM Mono', monospace;
+  font-size: 22px;
+  color: var(--accent);
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+
+.stat-card .sub { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.profile-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile-card .lbl { font-size: 13px; color: var(--text2); }
+.profile-card .val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); font-weight: 500; }
+
+.pace-guide-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+}
+
+.pace-guide-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pace-guide-row:last-child { border-bottom: none; }
+
+.pace-guide-type { font-size: 13px; color: var(--text2); }
+.pace-guide-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+.pace-guide-desc { font-size: 11px; color: var(--text3); }
+
+.phase-prog-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+
+.phase-prog-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.phase-prog-name { font-size: 13px; font-weight: 500; }
+.phase-prog-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: none;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+}
+
+@media (max-width: 640px) {
+  .bottom-nav { display: flex; }
+  .nav-tabs { display: none; }
+  #app { padding-bottom: 70px; }
+}
+
+.bnav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 8px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text3);
+  font-family: 'DM Sans', sans-serif;
+  gap: 3px;
+  transition: color 0.15s;
+}
+
+.bnav-btn.active { color: var(--accent); }
+.bnav-icon { font-size: 20px; line-height: 1; }
+.bnav-label { font-size: 10px; font-weight: 500; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ── SETUP WIZARD ── -->
+<div id="setup" class="active">
+  <div class="setup-header">
+    <div class="setup-logo">Marathon<span>Coach</span></div>
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+  </div>
+
+  <div class="setup-body">
+
+    <!-- Step 1: Client Info -->
+    <div class="setup-step active" id="step-1">
+      <div class="step-eyebrow">Step 1 of 3</div>
+      <div class="step-title">Client Profile</div>
+      <div class="step-sub">Enter your client's basic information to get started. Fields marked with * are required.</div>
+
+      <div class="field-group">
+        <label class="field-label">Client Name <span class="field-required">*</span></label>
+        <input type="text" id="f-name" placeholder="e.g. Ryan Peterson">
+        <div class="error-msg" id="err-name">Please enter client name</div>
+      </div>
+
+      <div class="input-row">
+        <div class="field-group">
+          <label class="field-label">Age <span class="field-required">*</span></label>
+          <input type="number" id="f-age" placeholder="e.g. 32" min="16" max="80">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Goal Race Date <span class="field-required">*</span></label>
+          <input type="date" id="f-racedate">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Race Name</label>
+        <input type="text" id="f-racename" placeholder="e.g. Chicago Marathon 2026">
+      </div>
+
+      <div class="input-row">
+        <div class="field-group">
+          <label class="field-label">Weight (lbs) <span class="field-required">*</span></label>
+          <input type="number" id="f-weight" placeholder="e.g. 175" min="80" max="400">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Height</label>
+          <input type="text" id="f-height" placeholder="e.g. 5'10">
+        </div>
+      </div>
+
+      <div class="setup-nav">
+        <button class="btn-primary" onclick="goStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Running Profile -->
+    <div class="setup-step" id="step-2">
+      <div class="step-eyebrow">Step 2 of 3</div>
+      <div class="step-title">Running Profile</div>
+      <div class="step-sub">Enter current fitness levels. This drives all pace calculations in the plan.</div>
+
+      <div class="input-row">
+        <div class="field-group">
+          <label class="field-label">Current Zone 2 Pace <span class="field-required">*</span></label>
+          <input type="text" id="f-z2pace" placeholder="e.g. 12:00">
+          <div class="field-hint">min/mile at easy HR</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Goal Marathon Pace <span class="field-required">*</span></label>
+          <input type="text" id="f-mppace" placeholder="e.g. 10:00">
+          <div class="field-hint">target min/mile</div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="field-group">
+          <label class="field-label">Current Long Run <span class="field-required">*</span></label>
+          <input type="number" id="f-longrun" placeholder="e.g. 10" min="1" max="26">
+          <div class="field-hint">miles</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Experience Level <span class="field-required">*</span></label>
+          <select id="f-level">
+            <option value="">Select...</option>
+            <option value="beginner">Beginner (1st marathon)</option>
+            <option value="intermediate">Intermediate (1–3 marathons)</option>
+            <option value="advanced">Advanced (4+ marathons)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Optional Fitness Stats -->
+      <div class="toggle-optional" onclick="toggleOptional()">
+        <span id="opt-arrow">▶</span>
+        <span>Add fitness stats (optional but improves plan accuracy)</span>
+      </div>
+
+      <div class="optional-fields" id="optional-fields">
+        <div class="input-row">
+          <div class="field-group">
+            <label class="field-label">Max HR <span class="optional-badge">optional</span></label>
+            <input type="number" id="f-maxhr" placeholder="e.g. 195" min="140" max="220">
+            <div class="field-hint">bpm</div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Lactate Threshold Pace <span class="optional-badge">optional</span></label>
+            <input type="text" id="f-ltpace" placeholder="e.g. 9:34">
+            <div class="field-hint">min/mile</div>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field-group">
+            <label class="field-label">VO2 Max <span class="optional-badge">optional</span></label>
+            <input type="number" id="f-vo2" placeholder="e.g. 41" min="20" max="85">
+            <div class="field-hint">from Garmin/device</div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Resting HR <span class="optional-badge">optional</span></label>
+            <input type="number" id="f-rhr" placeholder="e.g. 48" min="30" max="90">
+            <div class="field-hint">bpm</div>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field-group">
+            <label class="field-label">Current Cadence <span class="optional-badge">optional</span></label>
+            <input type="number" id="f-cadence" placeholder="e.g. 162" min="130" max="200">
+            <div class="field-hint">spm</div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">LT Heart Rate <span class="optional-badge">optional</span></label>
+            <input type="number" id="f-lthr" placeholder="e.g. 178" min="120" max="210">
+            <div class="field-hint">bpm</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Coach Notes <span class="optional-badge">optional</span></label>
+          <textarea id="f-notes" placeholder="Any injuries, history, special considerations..." rows="3" style="resize:vertical;"></textarea>
+        </div>
+      </div>
+
+      <div class="setup-nav">
+        <button class="btn-secondary" onclick="goStep(1)">← Back</button>
+        <button class="btn-primary" onclick="goStep(3)">Preview Plan →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview -->
+    <div class="setup-step" id="step-3">
+      <div class="step-eyebrow">Step 3 of 3</div>
+      <div class="step-title">Plan Preview</div>
+      <div class="step-sub">Review the auto-generated pace targets before launching your client's plan.</div>
+
+      <div class="preview-card" id="preview-content">
+        <!-- Generated dynamically -->
+      </div>
+
+      <div class="setup-nav">
+        <button class="btn-secondary" onclick="goStep(2)">← Edit</button>
+        <button class="btn-primary" onclick="launchPlan()">Launch Plan 🚀</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app" class="screen">
+  <div class="top-nav">
+    <div class="nav-logo">Marathon<span>Coach</span></div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" id="tab-plan" onclick="showTab('plan')">Training Plan</div>
+      <div class="nav-tab" id="tab-stats" onclick="showTab('stats')">Stats & Paces</div>
+    </div>
+    <div class="nav-edit" onclick="editProfile()">✎ Edit</div>
+  </div>
+
+  <div id="plan-tab" class="tab-content active">
+    <div class="client-hero">
+      <div class="client-eyebrow">16-Week Marathon Plan</div>
+      <div class="client-name" id="app-name">—</div>
+      <div class="client-race" id="app-race">—</div>
+      <div class="hero-stats-grid">
+        <div class="hero-stat-box"><div class="v" id="app-pct">0%</div><div class="l">Done</div></div>
+        <div class="hero-stat-box"><div class="v" id="app-runs">0</div><div class="l">Runs done</div></div>
+        <div class="hero-stat-box"><div class="v" id="app-left">—</div><div class="l">Remain</div></div>
+        <div class="hero-stat-box"><div class="v" id="app-days">—</div><div class="l">To race</div></div>
+      </div>
+    </div>
+
+    <div class="overall-progress">
+      <div class="progress-top">
+        <span class="progress-label">Overall progress</span>
+        <span class="progress-pct" id="app-pct2">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="app-bar" style="width:0%"></div></div>
+    </div>
+
+    <div id="plan-container"></div>
+  </div>
+
+  <div id="stats-tab" class="tab-content">
+    <div class="stats-body" id="stats-body"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="bnav-btn active" id="bnav-plan" onclick="showTab('plan')">
+      <span class="bnav-icon">🏃</span>
+      <span class="bnav-label">Plan</span>
+    </button>
+    <button class="bnav-btn" id="bnav-stats" onclick="showTab('stats')">
+      <span class="bnav-icon">📊</span>
+      <span class="bnav-label">Stats</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+var clientData = {};
+var planWeeks = [];
+var appState = {};
+
+function loadAppState() {
+  try { var s = localStorage.getItem("mc_state"); if(s) appState = JSON.parse(s); } catch(e) {}
+  try { var s2 = localStorage.getItem("mc_client"); if(s2) clientData = JSON.parse(s2); } catch(e) {}
+}
+
+function saveAppState() {
+  try { localStorage.setItem("mc_state", JSON.stringify(appState)); } catch(e) {}
+  try { sessionStorage.setItem("mc_state", JSON.stringify(appState)); } catch(e) {}
+}
+
+function saveClientData() {
+  try { localStorage.setItem("mc_client", JSON.stringify(clientData)); } catch(e) {}
+}
+
+// ── PACE UTILITIES ──
+function paceToSecs(paceStr) {
+  if (!paceStr) return 0;
+  var parts = paceStr.toString().replace(/[^0-9:]/g,'').split(':');
+  if (parts.length === 2) return parseInt(parts[0])*60 + parseInt(parts[1]);
+  return 0;
+}
+
+function secsToPace(secs) {
+  if (!secs || secs <= 0) return "--:--";
+  var m = Math.floor(secs/60);
+  var s = Math.round(secs%60);
+  return m + ":" + (s < 10 ? "0"+s : s);
+}
+
+function calcPaces(data) {
+  var z2Secs = paceToSecs(data.z2pace);
+  var mpSecs = paceToSecs(data.mppace);
+  var ltSecs = data.ltpace ? paceToSecs(data.ltpace) : 0;
+
+  if (!z2Secs) z2Secs = 720;
+  if (!mpSecs) mpSecs = 600;
+
+  // Derive paces
+  var easyRunSecs = z2Secs + 15; // slightly slower than pure z2
+  var recovSecs = z2Secs + 60;   // recovery much slower
+  var tempoSecs = ltSecs > 0 ? ltSecs + 10 : mpSecs - 45;
+  var intervalSecs = ltSecs > 0 ? ltSecs - 50 : mpSecs - 90;
+  var longSecs = z2Secs + 30;    // long run a touch slower than easy
+
+  return {
+    easy: secsToPace(easyRunSecs),
+    recovery: secsToPace(recovSecs),
+    tempo: secsToPace(tempoSecs),
+    interval: secsToPace(intervalSecs),
+    marathon: data.mppace || secsToPace(mpSecs),
+    long: secsToPace(longSecs),
+    easyS: easyRunSecs,
+    recovS: recovSecs,
+    tempoS: tempoSecs,
+    intervalS: intervalSecs,
+    mpS: mpSecs,
+    longS: longSecs
+  };
+}
+
+// ── PLAN GENERATION ──
+function generatePlan(data) {
+  var paces = calcPaces(data);
+  var raceDate = new Date(data.racedate + 'T12:00:00');
+  var startDate = new Date(raceDate);
+  startDate.setDate(startDate.getDate() - (16*7));
+
+  // Align to Monday
+  var dow = startDate.getDay();
+  var diff = dow === 0 ? 1 : (dow === 1 ? 0 : 8 - dow);
+  startDate.setDate(startDate.getDate() + diff);
+
+  var startLR = parseInt(data.longrun) || 8;
+  var weeks = [];
+
+  var phaseConfig = [
+    // [phase, isCutback, longRunMi, workoutType]
+    ["base", false, startLR, "interval"],
+    ["base", false, startLR+1, "tempo"],
+    ["base", false, startLR+2, "interval"],
+    ["base", true, Math.max(startLR-2, 6), "tempo"],
+    ["build", false, startLR+3, "interval"],
+    ["build", false, startLR+4, "tempo"],
+    ["build", false, startLR+5, "interval"],
+    ["build", true, startLR+1, "tempo"],
+    ["peak", false, startLR+6, "interval"],
+    ["peak", false, startLR+7, "tempo"],
+    ["peak", false, Math.min(startLR+8, 20), "interval"],
+    ["peak", true, startLR+3, "tempo"],
+    ["peak", false, Math.min(startLR+8, 20), "interval"],
+    ["taper", false, Math.min(startLR+4, 16), "tempo"],
+    ["taper", false, Math.min(startLR+2, 13), "interval"],
+    ["race", false, 0, "race"]
+  ];
+
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function fmtDate(d) {
+    return months[d.getMonth()] + " " + d.getDate();
+  }
+
+  for (var i = 0; i < 16; i++) {
+    var cfg = phaseConfig[i];
+    var wStart = new Date(startDate);
+    wStart.setDate(wStart.getDate() + i*7);
+    var wEnd = new Date(wStart);
+    wEnd.setDate(wEnd.getDate() + 6);
+
+    var easyMi = cfg[0] === "taper" ? 4 : (i < 4 ? 4 : (i < 8 ? 4 : 5));
+    var recovMi = i < 8 ? 3 : 4;
+    var longMi = cfg[2];
+    var isLastWeek = i === 15;
+
+    var runs = [];
+
+    if (isLastWeek) {
+      runs = [
+        { type:"easy", label:"Monday — Easy Shakeout", desc:"3 mi easy · keep HR relaxed · light strides optional" },
+        { type:"workout", label:"Wednesday — Race Prep", desc:"2 mi easy with 3 × 1 min @ marathon pace · stay relaxed" },
+        { type:"race", label:"RACE DAY", desc:"Marathon — 26.2 miles · Trust your training · Run your race" }
+      ];
+    } else {
+      // Easy run
+      var easyDesc = "Run 1 — " + easyMi + " mi easy · HR 130–140 · add 4–6 strides at end";
+      runs.push({ type:"easy", label:"Monday — Easy Run", desc:easyDesc, pace:paces.easy });
+
+      // Workout
+      var workDesc = "";
+      if (cfg[3] === "interval") {
+        var repCount = i < 6 ? 5 : (i < 10 ? 5 : 6);
+        var repDist = i < 4 ? "400m" : (i < 8 ? "800m" : "1 mi");
+        workDesc = "1 mi WU · " + repCount + " × " + repDist + " @ " + paces.interval + " · 2 min walk recovery · 0.5 mi CD";
+      } else {
+        var tempoDur = i < 4 ? "20" : (i < 8 ? "25" : (i < 12 ? "30" : "20"));
+        workDesc = "1 mi WU · " + tempoDur + " min tempo @ " + paces.tempo + " · 0.5 mi CD";
+      }
+      runs.push({ type:"workout", label:"Wednesday — " + (cfg[3]==="interval"?"Intervals":"Tempo"), desc:workDesc, pace:cfg[3]==="interval"?paces.interval:paces.tempo });
+
+      // Recovery
+      runs.push({ type:"recovery", label:"Friday — Recovery Run", desc:recovMi + " mi very easy · HR strictly under 135 · no strides · conversational effort", pace:paces.recovery });
+
+      // Long run
+      var longDesc = "";
+      if (cfg[1]) {
+        longDesc = longMi + " mi easy · cutback week — full aerobic recovery · HR under 140 throughout";
+      } else if (cfg[0] === "taper") {
+        var taperMP = Math.floor(longMi * 0.3);
+        longDesc = longMi + " mi · first " + (longMi-taperMP) + " mi easy · last " + taperMP + " mi @ marathon pace (" + paces.marathon + ")";
+      } else if (i >= 8) {
+        var mpMiles = i < 12 ? 3 : 5;
+        longDesc = longMi + " mi · easy first · last " + mpMiles + " mi @ marathon pace (" + paces.marathon + ")";
+      } else {
+        longDesc = longMi + " mi easy · conversational effort · fuel every 30 min";
+      }
+      runs.push({ type:"long", label:"Saturday — Long Run", desc:longDesc, pace:paces.long });
+    }
+
+    weeks.push({
+      num: i+1,
+      phase: cfg[0],
+      cutback: cfg[1],
+      dates: fmtDate(wStart) + " – " + fmtDate(wEnd),
+      startDate: wStart,
+      runs: runs,
+      mileage: isLastWeek ? "~30" : "~" + (easyMi + recovMi + longMi + (i < 4 ? 4 : 5)) + (cfg[1]?" (cutback)":"")
+    });
+  }
+
+  return weeks;
+}
+
+// ── WIZARD LOGIC ──
+var currentStep = 1;
+
+function goStep(n) {
+  if (n > currentStep) {
+    if (!validateStep(currentStep)) return;
+  }
+  if (n === 3) buildPreview();
+
+  document.getElementById("step-"+currentStep).classList.remove("active");
+  document.getElementById("step-"+n).classList.add("active");
+
+  for (var i=1; i<=3; i++) {
+    var dot = document.getElementById("dot-"+i);
+    dot.classList.remove("active","done");
+    if (i === n) dot.classList.add("active");
+    else if (i < n) dot.classList.add("done");
+  }
+
+  currentStep = n;
+  window.scrollTo(0,0);
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    var name = document.getElementById("f-name").value.trim();
+    var age = document.getElementById("f-age").value;
+    var date = document.getElementById("f-racedate").value;
+    var weight = document.getElementById("f-weight").value;
+    if (!name) { document.getElementById("err-name").style.display="block"; return false; }
+    if (!age || !date || !weight) { alert("Please fill in all required fields."); return false; }
+    document.getElementById("err-name").style.display="none";
+  }
+  if (step === 2) {
+    var z2 = document.getElementById("f-z2pace").value;
+    var mp = document.getElementById("f-mppace").value;
+    var lr = document.getElementById("f-longrun").value;
+    var lv = document.getElementById("f-level").value;
+    if (!z2 || !mp || !lr || !lv) { alert("Please fill in all required fields."); return false; }
+  }
+  return true;
+}
+
+function toggleOptional() {
+  var el = document.getElementById("optional-fields");
+  var arrow = document.getElementById("opt-arrow");
+  var open = el.classList.contains("open");
+  el.classList.toggle("open");
+  arrow.textContent = open ? "▶" : "▼";
+}
+
+function getFormData() {
+  return {
+    name: document.getElementById("f-name").value.trim(),
+    age: document.getElementById("f-age").value,
+    racedate: document.getElementById("f-racedate").value,
+    racename: document.getElementById("f-racename").value.trim(),
+    weight: document.getElementById("f-weight").value,
+    height: document.getElementById("f-height").value,
+    z2pace: document.getElementById("f-z2pace").value.trim(),
+    mppace: document.getElementById("f-mppace").value.trim(),
+    longrun: document.getElementById("f-longrun").value,
+    level: document.getElementById("f-level").value,
+    maxhr: document.getElementById("f-maxhr").value,
+    ltpace: document.getElementById("f-ltpace").value.trim(),
+    vo2: document.getElementById("f-vo2").value,
+    rhr: document.getElementById("f-rhr").value,
+    cadence: document.getElementById("f-cadence").value,
+    lthr: document.getElementById("f-lthr").value,
+    notes: document.getElementById("f-notes").value.trim()
+  };
+}
+
+function buildPreview() {
+  var data = getFormData();
+  var paces = calcPaces(data);
+  var raceDate = new Date(data.racedate + 'T12:00:00');
+  var today = new Date();
+  var daysLeft = Math.ceil((raceDate - today)/(1000*60*60*24));
+
+  var levelMap = { beginner:"Beginner", intermediate:"Intermediate", advanced:"Advanced" };
+
+  var html = '<div class="preview-stat-grid">';
+  html += '<div class="preview-stat"><div class="val">'+data.name+'</div><div class="lbl">Client</div></div>';
+  html += '<div class="preview-stat"><div class="val">'+daysLeft+'</div><div class="lbl">Days to race</div></div>';
+  html += '<div class="preview-stat"><div class="val">'+data.z2pace+'</div><div class="lbl">Current Z2 pace</div></div>';
+  html += '<div class="preview-stat"><div class="val">'+data.mppace+'</div><div class="lbl">Goal MP</div></div>';
+  html += '</div>';
+
+  html += '<div class="pace-breakdown">';
+  html += '<div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Auto-generated pace targets</div>';
+
+  var paceRows = [
+    ["Easy Run (Mon)", paces.easy, "HR 130–140 · conversational", "easy"],
+    ["Workout (Wed)", paces.interval, "Interval target pace", "workout"],
+    ["Tempo (Wed alt)", paces.tempo, "Comfortably hard effort", "workout"],
+    ["Recovery (Fri)", paces.recovery, "HR strictly under 135", "recovery"],
+    ["Long Run (Sat)", paces.long, "Easy effort · fuel every 30 min", "long"],
+    ["Marathon Pace", paces.marathon, "Goal race pace", "race"]
+  ];
+
+  for (var i=0; i<paceRows.length; i++) {
+    var r = paceRows[i];
+    html += '<div class="pace-row">';
+    html += '<div><div class="pace-type">'+r[0]+'</div><div class="pace-desc">'+r[2]+'</div></div>';
+    html += '<div class="pace-val" style="color:var(--accent)">'+r[1]+'/mi</div>';
+    html += '</div>';
+  }
+
+  if (data.vo2) {
+    html += '<div style="margin-top:12px;padding:10px 12px;background:var(--accent-light);border-radius:8px;font-size:12px;color:var(--accent);">';
+    html += '📈 VO2 Max: ' + data.vo2 + ' · Estimated race finish: ' + estimateFinish(data) + '</div>';
+  }
+
+  html += '</div>';
+  document.getElementById("preview-content").innerHTML = html;
+}
+
+function estimateFinish(data) {
+  var mpSecs = paceToSecs(data.mppace);
+  if (!mpSecs) return "—";
+  var totalSecs = mpSecs * 26.2;
+  var h = Math.floor(totalSecs/3600);
+  var m = Math.floor((totalSecs%3600)/60);
+  var s = Math.round(totalSecs%60);
+  return h+"h "+m+"m "+s+"s";
+}
+
+function launchPlan() {
+  clientData = getFormData();
+  saveClientData();
+  planWeeks = generatePlan(clientData);
+  renderApp();
+  document.getElementById("setup").classList.remove("active");
+  document.getElementById("setup").style.display = "none";
+  document.getElementById("app").classList.add("active");
+  document.getElementById("app").style.display = "block";
+  window.scrollTo(0,0);
+}
+
+function editProfile() {
+  // Restore form values
+  var fields = ["name","age","racedate","racename","weight","height","z2pace","mppace","longrun","level","maxhr","ltpace","vo2","rhr","cadence","lthr","notes"];
+  fields.forEach(function(f) {
+    var el = document.getElementById("f-"+f);
+    if (el && clientData[f]) el.value = clientData[f];
+  });
+  document.getElementById("setup").style.display = "flex";
+  document.getElementById("setup").classList.add("active");
+  document.getElementById("app").classList.remove("active");
+  document.getElementById("app").style.display = "none";
+  goStep(1);
+}
+
+// ── APP RENDERING ──
+function rKey(wn, ri) { return "w"+wn+"_r"+ri; }
+function nKey(wn) { return "note_w"+wn; }
+function oKey(wn) { return "open_w"+wn; }
+
+function totalRuns() {
+  var t = 0;
+  for(var i=0; i<planWeeks.length; i++) t += planWeeks[i].runs.length;
+  return t;
+}
+
+function doneRuns() {
+  var d = 0;
+  for(var i=0; i<planWeeks.length; i++) {
+    for(var j=0; j<planWeeks[i].runs.length; j++) {
+      if(appState[rKey(planWeeks[i].num,j)]) d++;
+    }
+  }
+  return d;
+}
+
+function weekDone(w) {
+  var d = 0;
+  for(var j=0; j<w.runs.length; j++) { if(appState[rKey(w.num,j)]) d++; }
+  return d;
+}
+
+function updateHero() {
+  var total = totalRuns(), done = doneRuns();
+  var pct = Math.round(done/total*100);
+  document.getElementById("app-name").textContent = clientData.name || "—";
+
+  var raceDate = new Date(clientData.racedate + 'T12:00:00');
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var raceName = clientData.racename || "Marathon";
+  document.getElementById("app-race").textContent = raceName + " · " + months[raceDate.getMonth()] + " " + raceDate.getDate() + ", " + raceDate.getFullYear();
+
+  document.getElementById("app-pct").textContent = pct+"%";
+  document.getElementById("app-pct2").textContent = pct+"%";
+  document.getElementById("app-runs").textContent = done;
+  document.getElementById("app-left").textContent = total-done;
+  document.getElementById("app-bar").style.width = pct+"%";
+
+  var today = new Date();
+  var diff = Math.ceil((raceDate - today)/(1000*60*60*24));
+  document.getElementById("app-days").textContent = diff > 0 ? diff : "Race!";
+}
+
+function renderApp() {
+  updateHero();
+  renderPlan();
+  renderStats();
+}
+
+function renderPlan() {
+  var container = document.getElementById("plan-container");
+  var html = "";
+  var lastPhase = "";
+
+  var phaseNames = {
+    base: "Phase 1 — Aerobic Base",
+    build: "Phase 2 — Build",
+    peak: "Phase 3 — Peak",
+    taper: "Phase 4 — Taper",
+    race: "Race Week"
+  };
+
+  for(var i=0; i<planWeeks.length; i++) {
+    var w = planWeeks[i];
+    var phase = w.cutback ? "base" : w.phase;
+    if(phase !== lastPhase && !w.cutback || (w.cutback && lastPhase !== "base")) {
+      var pName = phaseNames[w.phase] || "";
+      if(pName && lastPhase !== w.phase) {
+        html += '<div class="phase-label">'+pName+'</div>';
+        lastPhase = w.phase;
+      }
+    }
+
+    var done = weekDone(w);
+    var total = w.runs.length;
+    var allDone = done === total;
+    var pct = Math.round(done/total*100);
+    var isOpen = appState[oKey(w.num)];
+
+    // Determine current week
+    var today = new Date();
+    var isCurrent = w.startDate <= today && (i === planWeeks.length-1 || planWeeks[i+1].startDate > today);
+
+    var badge = "";
+    if(allDone) badge = '<span class="badge badge-done">Done</span>';
+    else if(isCurrent) badge = '<span class="badge badge-current">Current</span>';
+    else if(w.cutback) badge = '<span class="badge badge-cutback">Cutback</span>';
+    else if(w.phase==="peak") badge = '<span class="badge badge-peak">Peak</span>';
+    else if(w.phase==="taper") badge = '<span class="badge badge-taper">Taper</span>';
+    else if(w.phase==="race") badge = '<span class="badge badge-race">Race Week</span>';
+
+    html += '<div class="week-card'+(isCurrent?' current-week':'')+(w.cutback?' cutback':'')+(allDone?' completed':'')+'">';
+    html += '<div class="week-header" onclick="toggleWeek('+w.num+')">';
+    html += '<div class="week-circle">'+(allDone?'✓':w.num)+'</div>';
+    html += '<div class="week-info">';
+    html += '<div class="week-dates">'+w.dates+' '+badge+'</div>';
+    html += '<div class="week-meta"><span>'+w.mileage+' mi</span><span>'+done+'/'+total+' runs</span></div>';
+    html += '</div>';
+    html += '<span class="chev'+(isOpen?' open':'')+'">▼</span>';
+    html += '</div>';
+    html += '<div class="week-prog-bar"><div class="week-prog-fill" style="width:'+pct+'%"></div></div>';
+
+    html += '<div class="week-runs'+(isOpen?' open':'')+'">';
+    for(var ri=0; ri<w.runs.length; ri++) {
+      var r = w.runs[ri];
+      var rDone = appState[rKey(w.num,ri)];
+      html += '<div class="run-item'+(rDone?' done':'')+'" onclick="toggleRun('+w.num+','+ri+')">';
+      html += '<div class="run-check'+(rDone?' done':'')+'">'+( rDone?'✓':'' )+'</div>';
+      html += '<div class="run-content">';
+      html += '<div class="run-type '+r.type+'">'+r.label+'</div>';
+      html += '<div class="run-desc">'+r.desc+'</div>';
+      if(r.pace) html += '<div class="run-pace">Target: '+r.pace+'/mi</div>';
+      html += '</div></div>';
+    }
+
+    html += '<div class="week-notes">';
+    html += '<div class="notes-lbl">Week notes</div>';
+    html += '<textarea placeholder="How did the week feel? Pace, HR, knee, observations..." onchange="saveNote('+w.num+',this.value)">'+(appState[nKey(w.num)]||'')+'</textarea>';
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+}
+
+function renderStats() {
+  var paces = calcPaces(clientData);
+  var total = totalRuns(), done = doneRuns();
+  var pct = Math.round(done/total*100);
+  var raceDate = new Date(clientData.racedate + 'T12:00:00');
+  var diff = Math.ceil((raceDate - new Date())/(1000*60*60*24));
+
+  var html = '';
+
+  // Overall
+  html += '<div class="stats-section-title">Overview</div>';
+  html += '<div class="stats-grid-2">';
+  html += '<div class="stat-card"><div class="big">'+pct+'%</div><div class="sub">Complete</div></div>';
+  html += '<div class="stat-card"><div class="big">'+(diff>0?diff:"Race!")+'</div><div class="sub">Days to race</div></div>';
+  html += '<div class="stat-card"><div class="big">'+done+'</div><div class="sub">Runs done</div></div>';
+  html += '<div class="stat-card"><div class="big">'+(total-done)+'</div><div class="sub">Runs left</div></div>';
+  html += '</div>';
+
+  // Phase progress
+  html += '<div class="stats-section-title">Phase Progress</div>';
+  var phases = [
+    {label:"Aerobic Base", wks:[1,2,3,4]},
+    {label:"Build", wks:[5,6,7,8]},
+    {label:"Peak", wks:[9,10,11,12,13]},
+    {label:"Taper", wks:[14,15]},
+    {label:"Race Week", wks:[16]}
+  ];
+
+  for(var i=0; i<phases.length; i++) {
+    var p = phases[i];
+    var pDone=0, pTotal=0;
+    for(var j=0; j<planWeeks.length; j++) {
+      if(p.wks.indexOf(planWeeks[j].num) >= 0) {
+        pDone += weekDone(planWeeks[j]);
+        pTotal += planWeeks[j].runs.length;
+      }
+    }
+    var pp = pTotal > 0 ? Math.round(pDone/pTotal*100) : 0;
+    html += '<div class="phase-prog-item">';
+    html += '<div class="phase-prog-top"><span class="phase-prog-name">'+p.label+'</span><span class="phase-prog-count">'+pDone+'/'+pTotal+'</span></div>';
+    html += '<div class="bar-track"><div class="bar-fill" style="width:'+pp+'%"></div></div>';
+    html += '</div>';
+  }
+
+  // Pace guide
+  html += '<div class="stats-section-title">Pace Guide</div>';
+  html += '<div class="pace-guide-card">';
+  var paceGuide = [
+    ["Easy Run (Mon)", paces.easy, "HR 130–140 · conversational", "easy"],
+    ["Intervals (Wed)", paces.interval, "Hard effort · 85–92% max HR", "workout"],
+    ["Tempo (Wed alt)", paces.tempo, "Comfortably hard · 30+ mins", "workout"],
+    ["Recovery (Fri)", paces.recovery, "HR under 135 · no strides", "recovery"],
+    ["Long Run (Sat)", paces.long, "Easy effort · fuel every 30 min", "long"],
+    ["Marathon Pace", paces.marathon, "Goal race effort", "race"]
+  ];
+
+  var typeColors = { easy:"var(--blue)", workout:"var(--gold)", recovery:"var(--accent-mid)", long:"#7b3fa0", race:"var(--red)" };
+
+  for(var k=0; k<paceGuide.length; k++) {
+    var pg = paceGuide[k];
+    html += '<div class="pace-guide-row">';
+    html += '<div><div class="pace-guide-type" style="color:'+typeColors[pg[3]]+'">'+pg[0]+'</div><div class="pace-guide-desc">'+pg[2]+'</div></div>';
+    html += '<div class="pace-guide-val" style="color:var(--accent)">'+pg[1]+'/mi</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  // Client profile
+  html += '<div class="stats-section-title">Client Profile</div>';
+  var profile = [
+    ["Name", clientData.name],
+    ["Age", clientData.age],
+    ["Weight", clientData.weight ? clientData.weight+" lbs" : "—"],
+    ["Experience", clientData.level ? clientData.level.charAt(0).toUpperCase()+clientData.level.slice(1) : "—"],
+    ["Current Zone 2", clientData.z2pace+"/mi"],
+    ["Goal Marathon Pace", clientData.mppace+"/mi"],
+    ["Current Long Run", clientData.longrun+" mi"]
+  ];
+
+  if(clientData.vo2) profile.push(["VO2 Max", clientData.vo2]);
+  if(clientData.maxhr) profile.push(["Max HR", clientData.maxhr+" bpm"]);
+  if(clientData.ltpace) profile.push(["Lactate Threshold", clientData.ltpace+"/mi"]);
+  if(clientData.lthr) profile.push(["LT Heart Rate", clientData.lthr+" bpm"]);
+  if(clientData.rhr) profile.push(["Resting HR", clientData.rhr+" bpm"]);
+  if(clientData.cadence) profile.push(["Current Cadence", clientData.cadence+" spm"]);
+
+  for(var pi=0; pi<profile.length; pi++) {
+    html += '<div class="profile-card">';
+    html += '<span class="lbl">'+profile[pi][0]+'</span>';
+    html += '<span class="val">'+(profile[pi][1]||"—")+'</span>';
+    html += '</div>';
+  }
+
+  if(clientData.notes) {
+    html += '<div class="stats-section-title">Coach Notes</div>';
+    html += '<div class="profile-card" style="display:block;"><div class="lbl" style="margin-bottom:6px;">Notes</div><div style="font-size:13px;color:var(--text2);line-height:1.6;">'+clientData.notes+'</div></div>';
+  }
+
+  // Estimated finish
+  var finish = estimateFinish(clientData);
+  if(finish !== "—") {
+    html += '<div class="stats-section-title">Race Projection</div>';
+    html += '<div class="profile-card"><span class="lbl">Estimated finish time</span><span class="val">'+finish+'</span></div>';
+  }
+
+  document.getElementById("stats-body").innerHTML = html;
+}
+
+function toggleWeek(wNum) {
+  appState[oKey(wNum)] = !appState[oKey(wNum)];
+  saveAppState();
+  renderPlan();
+  updateHero();
+}
+
+function toggleRun(wNum, ri) {
+  var key = rKey(wNum, ri);
+  appState[key] = !appState[key];
+  saveAppState();
+  renderPlan();
+  updateHero();
+  renderStats();
+}
+
+function saveNote(wNum, val) {
+  appState[nKey(wNum)] = val;
+  saveAppState();
+}
+
+function showTab(tab) {
+  document.getElementById("plan-tab").classList.remove("active");
+  document.getElementById("stats-tab").classList.remove("active");
+  document.getElementById("tab-plan").classList.remove("active");
+  document.getElementById("tab-stats").classList.remove("active");
+  document.getElementById("bnav-plan") && document.getElementById("bnav-plan").classList.remove("active");
+  document.getElementById("bnav-stats") && document.getElementById("bnav-stats").classList.remove("active");
+
+  document.getElementById(tab+"-tab").classList.add("active");
+  document.getElementById("tab-"+tab).classList.add("active");
+  if(document.getElementById("bnav-"+tab)) document.getElementById("bnav-"+tab).classList.add("active");
+}
+
+// ── INIT ──
+loadAppState();
+if(clientData.name && clientData.racedate) {
+  planWeeks = generatePlan(clientData);
+  renderApp();
+  document.getElementById("setup").classList.remove("active");
+  document.getElementById("setup").style.display = "none";
+  document.getElementById("app").classList.add("active");
+  document.getElementById("app").style.display = "block";
+}
+</script>
+</body>
+</html>
